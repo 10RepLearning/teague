@@ -109,11 +109,13 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .chip.sel{background:var(--frost);border-color:var(--berry)}
 .chip.merged{background:var(--lemon);color:var(--choc);border-color:var(--lemon);cursor:default}
 .count{font-weight:800;margin-top:12px}
+.hint{margin-top:12px}.hint summary{cursor:pointer;font-weight:800;color:var(--berry);min-height:44px;display:flex;align-items:center}.hint p{margin:0;padding:10px 14px;border-radius:12px;background:var(--frost)}
 </style>
 <section class="round" id="r2">
   <span class="tag">Round 2 · Question 3</span>
   <h2>Too many cooks in the rubric</h2>
   <p class="lead">You have six criteria. The video recommends three to five, because more becomes unwieldy and pulls focus from what matters most. Tap two criteria that are really aspects of the same thing to merge them. Get the list down to four.</p>
+  <details class="hint"><summary>Need a hint?</summary><p>Ask what a professional dessert has to <em>be</em>. Two of these criteria are about how it tastes, and two are about how it looks. The other two each stand on their own.</p></details>
   <div class="chips" id="chips"></div>
   <p class="count" id="count"></p>
   <p class="fb" id="fb2" aria-live="polite"></p>
@@ -217,11 +219,14 @@ let C=[{id:'fl',t:'Achieve good flavor'},{id:'tx',t:'Develop appropriate texture
 const M={'fl+tx':'Create a tasty dessert','at+or':'Design an artistic product'};let sel=null;
 function drawC(){$('#chips').innerHTML=C.map(c=>`<button class="chip${c.m?' merged':''}${sel===c.id?' sel':''}" data-id="${c.id}" ${c.m?'aria-disabled="true"':''}>${c.t}</button>`).join('');$('#count').textContent=C.length+' criteria'+(C.length<=5?' (inside the 3 to 5 range)':'')}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=C.find(x=>x.id===b.dataset.id);if(c.m)return;
-  if(!sel){sel=c.id;drawC();return}if(sel===c.id){sel=null;drawC();return}
-  const key=[sel,c.id].sort((a,b)=>'fltxator'.indexOf(a)-'fltxator'.indexOf(b)).join('+'),fb=$('#fb2');
+  const fb=$('#fb2');
+  if(!sel){sel=c.id;drawC();fb.className='fb';fb.textContent='Selected "'+c.t+'". Now tap the criterion it belongs with.';return}
+  if(sel===c.id){sel=null;drawC();fb.textContent='';return}
+  const key=[sel,c.id].sort((a,b)=>'fltxator'.indexOf(a)-'fltxator'.indexOf(b)).join('+');
   if(M[key]){const [a]=key.split('+');const at=C.findIndex(x=>x.id===a);C=C.filter(x=>!key.split('+').includes(x.id));C.splice(Math.min(at,C.length),0,{id:key,t:M[key],m:1});
-    fb.className='fb ok';fb.textContent='Merged into "'+M[key]+'".';}
-  else{fb.className='fb no';fb.textContent='Those two measure different things. Look for a pair that is really one idea.'}
+    fb.className='fb ok';fb.textContent='Merged into "'+M[key]+'".'+(C.length>4?' One more pair to find.':'');}
+  else{const G={fl:'tastes',tx:'tastes',at:'looks',or:'looks'},first=C.find(x=>x.id===sel),p=G[sel]?first:G[c.id]?c:null;fb.className='fb no';
+    fb.textContent=p?'Close. "'+p.t+'" does have a partner here. Look for the other criterion about how the dessert '+G[p.id]+'.':'Neither of those has a partner. Customizing and engineering each stand on their own.'}
   sel=null;drawC();if(C.length===4)finish(2)});
 drawC();
 
